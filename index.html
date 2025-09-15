@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atomic-Level View of Coat Warmth</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            max-width: 1400px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .simulation-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        #particleCanvas {
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .control-section {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 2px solid #f0f0f0;
+        }
+        
+        .section-title {
+            font-size: 1em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eee;
+            text-align: center;
+        }
+        
+        .control-group {
+            margin-bottom: 12px;
+        }
+        
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: #444;
+            font-size: 0.9em;
+        }
+        
+        select, button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        select {
+            background: white;
+            cursor: pointer;
+        }
+        
+        select:hover {
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .legend {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .legend h3 {
+            margin-bottom: 10px;
+            color: #444;
+        }
+        
+        .legend-items {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .color-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+        }
+        
+        .info-panel {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #2196F3;
+            margin-bottom: 20px;
+        }
+        
+        .info-panel h3 {
+            color: #1976D2;
+            margin-bottom: 8px;
+        }
+        
+        .info-panel p {
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 4px;
+        }
+        
+        .stat-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .data-table-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .data-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9em;
+        }
+        
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f8f9ff;
+        }
+        
+        .data-table .material-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .data-table .conductivity-value {
+            font-family: 'Courier New', monospace;
+            color: #0066cc;
+        }
+        
+        .data-table .insulation-rating {
+            font-weight: bold;
+        }
+        
+        .rating-excellent { color: #28a745; }
+        .rating-good { color: #28a745; }
+        .rating-moderate { color: #7cb342; }
+        .rating-fair { color: #ffc107; }
+        .rating-poor { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧥 Atomic-Level View of Coat Warmth</h1>
+        <p class="subtitle">Cross-section view showing atomic-level heat transfer through different coat materials</p>
+        
+        <div class="info-panel">
+            <h3>📊 How to Use This Simulation</h3>
+            <p><strong>1.</strong> Select a coat material to test<br>
+            <strong>2.</strong> Click START to watch how atom behavior affects heat retention in different coats<br>
+            <strong>3.</strong> Observe the KE transfer rate and energy flow arrows to compare materials<br>
+            <strong>4.</strong> RESET starts a new trial with a different material</p>
+        </div>
+        
+        <div class="controls">
+            <div class="control-section">
+                <div class="section-title">🧥 Coat Setup</div>
+                <div class="control-group">
+                    <label for="material">Coat Material:</label>
+                    <select id="material">
+                        <option value="wool">Wool Coat</option>
+                        <option value="cotton">Cotton Coat</option>
+                        <option value="flannel">Flannel Coat</option>
+                        <option value="synthetic">Synthetic Coat</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <div class="section-title">⏯️ Playback Controls</div>
+                <div class="control-group">
+                    <label>Simulation:</label>
+                    <button id="startStop">▶️ START EXPERIMENT</button>
+                </div>
+                
+                <div class="control-group">
+                    <label>Speed:</label>
+                    <button id="speedToggle">🏃 NORMAL SPEED</button>
+                </div>
+                
+                <div class="control-group">
+                    <label>Reset:</label>
+                    <button id="reset">🔄 RESET</button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <div class="section-title">📊 Material Testing</div>
+                <div class="control-group">
+                    <label>Try New Material:</label>
+                    <button id="clearGraph">🔄 NEW MATERIAL</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <h3>Kinetic Energy Color Scale</h3>
+            <div class="legend-items">
+                <div class="legend-item">
+                    <div class="color-box" style="background: #ff0000;"></div>
+                    <span>Very High KE</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-box" style="background: #ff8800;"></div>
+                    <span>High KE</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-box" style="background: #ffff00;"></div>
+                    <span>Medium KE</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-box" style="background: #00ff00;"></div>
+                    <span>Low KE</span>
+                </div>
+                <div class="legend-item">
+                    <div class="color-box" style="background: #0088ff;"></div>
+                    <span>Very Low KE</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="simulation-container">
+                <canvas id="particleCanvas" width="600" height="400"></canvas>
+                
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Body KE</div>
+                        <div class="stat-value" id="bodyTemp">--</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Inside Air KE</div>
+                        <div class="stat-value" id="airTemp">--</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Coat KE</div>
+                        <div class="stat-value" id="coatTemp">--</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">KE Transfer Rate</div>
+                        <div class="stat-value" id="transferRate">--</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Time</div>
+                        <div class="stat-value" id="timeElapsed">0s</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="data-table-container">
+            <h3 style="margin-bottom: 15px; color: #444; text-align: center;">🧥 Real-World Coat Material Properties</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Coat Material</th>
+                        <th>Thermal Conductivity (W/m·K)</th>
+                        <th>Insulation Rating</th>
+                    </tr>
+                </thead>
+                <tbody id="materialTableBody">
+                    <!-- Table content will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        // Coat material properties with realistic thermal conductivity values
+        const materials = {
+            wool: { 
+                name: 'Wool Coat', 
+                conductivity: 0.8, 
+                color: '#d4a574',
+                realConductivity: 0.04,
+                insulationRating: 'Excellent',
+                ratingClass: 'rating-excellent'
+            },
+            cotton: { 
+                name: 'Cotton Coat', 
+                conductivity: 3.0, 
+                color: '#e8dcc0',
+                realConductivity: 0.06,
+                insulationRating: 'Moderate',
+                ratingClass: 'rating-moderate'
+            },
+            flannel: { 
+                name: 'Flannel Coat', 
+                conductivity: 1.2, 
+                color: '#ff9999',
+                realConductivity: 0.045,
+                insulationRating: 'Good',
+                ratingClass: 'rating-good'
+            },
+            synthetic: { 
+                name: 'Synthetic Coat', 
+                conductivity: 2.0, 
+                color: '#4a90e2',
+                realConductivity: 0.05,
+                insulationRating: 'Good',
+                ratingClass: 'rating-good'
+            }
+        };
+        
+        // Temperature conversion utilities
+        function keToTemp(ke) {
+            // Map KE (0-1) to temperature (5°C to 40°C for body heat scenario)
+            return 5 + (ke * 35);
+        }
+        
+        function tempToKe(temp) {
+            // Map temperature to KE
+            return Math.max(0, Math.min(1, (temp - 5) / 35));
+        }
+        
+        function tempToKERating(temp) {
+            // Convert temperature to KE rating for display
+            if (temp > 35) return 'Very High KE';
+            if (temp > 25) return 'High KE';
+            if (temp > 20) return 'Medium KE';
+            if (temp > 15) return 'Low KE';
+            return 'Very Low KE';
+        }
+        
+        function conductivityToTransferRate(conductivity) {
+            // Convert thermal conductivity to qualitative transfer rate
+            if (conductivity >= 2.5) return 'High';
+            if (conductivity >= 1.5) return 'Medium';
+            if (conductivity >= 1.0) return 'Low';
+            return 'Very Low';
+        }
+        
+        class Atom {
+            constructor(x, y, zone, initialTemp) {
+                this.x = x;
+                this.y = y;
+                this.zone = zone;
+                this.temperature = initialTemp;
+                this.kineticEnergy = tempToKe(initialTemp);
+                this.radius = 4.5; // Uniform size for all atoms
+                this.energyFlow = 0; // Track recent energy transfers for visualization
+                
+                if (zone === 'body') {
+                    this.equilibriumX = x;
+                    this.equilibriumY = y;
+                    this.vx = 0;
+                    this.vy = 0;
+                } else if (zone === 'coat') {
+                    this.equilibriumX = x;
+                    this.equilibriumY = y;
+                    this.vx = 0;
+                    this.vy = 0;
+                } else {
+                    // Air atoms move faster for better collision frequency
+                    const gasSpeed = 2.5;
+                    this.vx = (Math.random() - 0.5) * gasSpeed;
+                    this.vy = (Math.random() - 0.5) * gasSpeed;
+                }
+            }
+            
+            updatePosition(speedMult) {
+                const temp = keToTemp(this.kineticEnergy);
+                const agitation = Math.max(0.1, temp / 40); // More agitation at higher temps
+                
+                if (this.zone === 'body' || this.zone === 'coat') {
+                    const vibration = agitation * 8;
+                    const angle = Math.random() * Math.PI * 2;
+                    this.x = this.equilibriumX + Math.cos(angle) * vibration;
+                    this.y = this.equilibriumY + Math.sin(angle) * vibration;
+                } else {
+                    // Air atoms move more actively for better energy transfer
+                    const baseSpeed = 2.0;
+                    const tempBoost = Math.max(0.5, this.temperature / 30);
+                    this.x += this.vx * speedMult;
+                    this.y += this.vy * speedMult;
+                    const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+                    const targetSpeed = baseSpeed * tempBoost;
+                    if (speed > 0) {
+                        this.vx = (this.vx / speed) * targetSpeed;
+                        this.vy = (this.vy / speed) * targetSpeed;
+                    }
+                }
+                
+                // Update temperature from KE
+                this.temperature = keToTemp(this.kineticEnergy);
+                
+                // Decay energy flow visualization
+                this.energyFlow *= 0.95;
+            }
+            
+            transferEnergy(other, conductivity, speedMult) {
+                const dx = other.x - this.x;
+                const dy = other.y - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                let maxDist = this.radius * 3;
+                if (this.zone === 'body' || other.zone === 'body' || 
+                    this.zone === 'coat' || other.zone === 'coat') {
+                    maxDist = 45; // Larger interaction range for solid atoms
+                }
+                // Increase interaction range for air atoms to improve energy transfer
+                if (this.zone === 'air' || other.zone === 'air' || 
+                    this.zone === 'outside' || other.zone === 'outside') {
+                    maxDist = 55; // Even larger range for air atoms
+                }
+                
+                if (dist < maxDist && dist > 0.1) {
+                    // Calculate temperature difference
+                    const tempDiff = this.temperature - other.temperature;
+                    if (Math.abs(tempDiff) < 0.1) return; // Skip if temperatures are very close
+                    
+                    let rate = 0;
+                    
+                    // Check zone relationships for directional transfer
+                    const isAdjacent = 
+                        (this.zone === 'body' && other.zone === 'air') ||
+                        (this.zone === 'air' && other.zone === 'body') ||
+                        (this.zone === 'air' && other.zone === 'coat') ||
+                        (this.zone === 'coat' && other.zone === 'air') ||
+                        (this.zone === 'coat' && other.zone === 'outside') ||
+                        (this.zone === 'outside' && other.zone === 'coat');
+                    
+                    const isSameZone = this.zone === other.zone;
+                    
+                    if (isAdjacent) {
+                        // Cross-boundary transfer
+                        if ((this.zone === 'outside' || other.zone === 'outside') && 
+                            (this.zone === 'coat' || other.zone === 'coat')) {
+                            // Scale transfer rate dramatically with coat conductivity
+                            if (conductivity >= 2.5) rate = 0.08;      // Fast for poor insulators
+                            else if (conductivity >= 1.5) rate = 0.04; // Moderate 
+                            else if (conductivity >= 1.0) rate = 0.02; // Slow for good insulators
+                            else rate = 0.008; // Very slow for excellent insulators
+                        } else {
+                            rate = 0.025; // Air-to-solid transfer
+                        }
+                    } else if (isSameZone) {
+                        // Within-zone equilibration
+                        if (this.zone === 'coat') {
+                            rate = Math.min(0.12, conductivity / 10 + 0.02);
+                        } else {
+                            rate = 0.025; // Air mixing
+                        }
+                    }
+                    
+                    if (rate > 0) {
+                        // Distance falloff for realistic heat conduction
+                        const falloff = Math.max(0.2, 1 - (dist - this.radius * 2) / (maxDist - this.radius * 2));
+                        rate *= falloff * speedMult;
+                        
+                        // Temperature-based transfer with conservation
+                        const maxTempTransfer = Math.min(3, Math.abs(tempDiff) * 0.3); // Max 3°C transfer per step
+                        const tempTransfer = Math.sign(tempDiff) * Math.min(maxTempTransfer, Math.abs(tempDiff) * rate);
+                        
+                        // Apply transfer
+                        this.temperature -= tempTransfer;
+                        other.temperature += tempTransfer;
+                        
+                        // Update KE from temperature
+                        this.kineticEnergy = tempToKe(this.temperature);
+                        other.kineticEnergy = tempToKe(other.temperature);
+                        
+                        // Keep temperatures in realistic bounds
+                        this.temperature = Math.max(5, Math.min(40, this.temperature));
+                        other.temperature = Math.max(5, Math.min(40, other.temperature));
+                        this.kineticEnergy = tempToKe(this.temperature);
+                        other.kineticEnergy = tempToKe(other.temperature);
+                        
+                        // Track energy flow for visualization
+                        this.energyFlow = Math.max(-1, Math.min(1, this.energyFlow - tempTransfer * 0.5));
+                        other.energyFlow = Math.max(-1, Math.min(1, other.energyFlow + tempTransfer * 0.5));
+                    }
+                }
+            }
+            
+            checkBounds(xMin, xMax, yMin, yMax) {
+                if (this.zone === 'body' || this.zone === 'coat') {
+                    const maxDist = 15;
+                    const dx = this.x - this.equilibriumX;
+                    const dy = this.y - this.equilibriumY;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist > maxDist) {
+                        this.x = this.equilibriumX + (dx / dist) * maxDist;
+                        this.y = this.equilibriumY + (dy / dist) * maxDist;
+                    }
+                    return;
+                }
+                
+                if (this.x - this.radius < xMin || this.x + this.radius > xMax) {
+                    this.vx *= -0.8;
+                    this.x = Math.max(xMin + this.radius, Math.min(xMax - this.radius, this.x));
+                }
+                if (this.y - this.radius < yMin || this.y + this.radius > yMax) {
+                    this.vy *= -0.8;
+                    this.y = Math.max(yMin + this.radius, Math.min(yMax - this.radius, this.y));
+                }
+            }
+            
+            getColor() {
+                const temp = this.temperature;
+                if (temp > 35) return '#ff0000';      // Hot red
+                if (temp > 25) return '#ff8800';      // Orange
+                if (temp > 20) return '#ffff00';      // Yellow
+                if (temp > 15) return '#00ff00';      // Green
+                return '#0088ff';                     // Cold blue
+            }
+        }
+        
+        class Simulation {
+            constructor() {
+                this.canvas = document.getElementById('particleCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                this.atoms = [];
+                this.running = false;
+                this.speedMode = 'normal'; // 'normal', 'slow', 'double'
+                this.time = 0;
+                
+                this.initAtoms();
+                this.setupEventListeners();
+            }
+            
+            initAtoms() {
+                this.atoms = [];
+                const materialKey = document.getElementById('material').value;
+                this.time = 0;
+                
+                const bodyTemp = 37; // Body temperature
+                const airTemp = 20;  // Inside coat air temperature
+                const coatTemp = 15; // Coat starts cool
+                const outsideTemp = 5;  // Cold outside air
+                
+                // Body atoms (left side - solid)
+                for (let row = 0; row < 10; row++) {
+                    for (let col = 0; col < 4; col++) {
+                        const x = 20 + col * 12 + (row % 2) * 6;
+                        const y = 20 + row * 36;
+                        if (y < 380) {
+                            this.atoms.push(new Atom(x, y, 'body', bodyTemp + (Math.random() - 0.5) * 2));
+                        }
+                    }
+                }
+                
+                // Inside coat air atoms (small layer between body and coat)
+                for (let i = 0; i < 15; i++) {
+                    this.atoms.push(new Atom(
+                        80 + Math.random() * 80,
+                        20 + Math.random() * 360,
+                        'air',
+                        airTemp + (Math.random() - 0.5) * 2
+                    ));
+                }
+                
+                // Coat atoms (middle section - solid)
+                for (let row = 0; row < 10; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const x = 180 + col * 16 + (row % 2) * 8;
+                        const y = 20 + row * 36;
+                        if (y < 380 && x < 300) {
+                            this.atoms.push(new Atom(x, y, 'coat', coatTemp + (Math.random() - 0.5) * 2));
+                        }
+                    }
+                }
+                
+                // Outside air atoms (right side - gas)
+                for (let i = 0; i < 40; i++) {
+                    this.atoms.push(new Atom(
+                        320 + Math.random() * 260,
+                        20 + Math.random() * 360,
+                        'outside',
+                        outsideTemp + (Math.random() - 0.5) * 2
+                    ));
+                }
+                
+                this.updateStats();
+            }
+            
+            setupEventListeners() {
+                document.getElementById('startStop').addEventListener('click', () => {
+                    this.running = !this.running;
+                    document.getElementById('startStop').textContent = this.running ? '⏸️ PAUSE' : '▶️ START EXPERIMENT';
+                    if (this.running) this.animate();
+                });
+                
+                document.getElementById('speedToggle').addEventListener('click', () => {
+                    if (this.speedMode === 'normal') {
+                        this.speedMode = 'slow';
+                        document.getElementById('speedToggle').textContent = '🐢 SLOW MOTION';
+                    } else if (this.speedMode === 'slow') {
+                        this.speedMode = 'double';
+                        document.getElementById('speedToggle').textContent = '⚡ DOUBLE SPEED';
+                    } else {
+                        this.speedMode = 'normal';
+                        document.getElementById('speedToggle').textContent = '🏃 NORMAL SPEED';
+                    }
+                });
+                
+                document.getElementById('reset').addEventListener('click', () => {
+                    this.running = false;
+                    this.speedMode = 'normal';
+                    document.getElementById('startStop').textContent = '▶️ START EXPERIMENT';
+                    document.getElementById('speedToggle').textContent = '🏃 NORMAL SPEED';
+                    
+                    this.initAtoms();
+                    this.updateInfo();
+                    this.draw();
+                });
+                
+                document.getElementById('clearGraph').addEventListener('click', () => {
+                    this.running = false;
+                    document.getElementById('startStop').textContent = '▶️ START EXPERIMENT';
+                    this.initAtoms();
+                    this.draw();
+                });
+                
+                document.getElementById('material').addEventListener('change', () => {
+                    if (this.running) {
+                        this.running = false;
+                        document.getElementById('startStop').textContent = '▶️ START EXPERIMENT';
+                        this.initAtoms();
+                        this.draw();
+                    }
+                    this.updateInfo();
+                });
+            }
+            
+            animate() {
+                if (!this.running) return;
+                
+                const materialKey = document.getElementById('material').value;
+                const conductivity = materials[materialKey].conductivity;
+                
+                let speedMult;
+                if (this.speedMode === 'slow') {
+                    speedMult = 0.3;
+                } else if (this.speedMode === 'double') {
+                    speedMult = 2.0;
+                } else {
+                    speedMult = 1.0;
+                }
+                
+                // Update atom positions
+                for (let atom of this.atoms) {
+                    atom.updatePosition(speedMult);
+                }
+                
+                // Energy transfers
+                for (let i = 0; i < this.atoms.length; i++) {
+                    for (let j = i + 1; j < this.atoms.length; j++) {
+                        this.atoms[i].transferEnergy(this.atoms[j], conductivity, speedMult);
+                    }
+                }
+                
+                // Apply boundary checks
+                for (let atom of this.atoms) {
+                    if (atom.zone === 'body') {
+                        atom.checkBounds(10, 70, 10, 390);
+                    } else if (atom.zone === 'air') {
+                        atom.checkBounds(75, 165, 10, 390);
+                    } else if (atom.zone === 'coat') {
+                        atom.checkBounds(170, 310, 10, 390);
+                    } else {
+                        atom.checkBounds(315, 590, 10, 390);
+                    }
+                }
+                
+                this.draw();
+                
+                let timeInc;
+                if (this.speedMode === 'slow') {
+                    timeInc = 0.3;
+                } else if (this.speedMode === 'double') {
+                    timeInc = 2.0;
+                } else {
+                    timeInc = 1.0;
+                }
+                
+                if (this.time % 4 < timeInc) {
+                    this.updateStats();
+                }
+                
+                this.time += timeInc;
+                requestAnimationFrame(() => this.animate());
+            }
+            
+            draw() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                // Draw zone backgrounds
+                const materialKey = document.getElementById('material').value;
+                
+                // Body zone background
+                this.ctx.fillStyle = '#ffdddd';
+                this.ctx.globalAlpha = 0.3;
+                this.ctx.fillRect(0, 0, 80, 400);
+                
+                // Inside coat air background
+                this.ctx.fillStyle = '#e0f7ff';
+                this.ctx.globalAlpha = 0.2;
+                this.ctx.fillRect(80, 0, 90, 400);
+                
+                // Coat background
+                this.ctx.fillStyle = materials[materialKey].color;
+                this.ctx.globalAlpha = 0.3;
+                this.ctx.fillRect(170, 0, 150, 400);
+                
+                // Outside air background
+                this.ctx.fillStyle = '#ddddff';
+                this.ctx.globalAlpha = 0.2;
+                this.ctx.fillRect(320, 0, 280, 400);
+                
+                this.ctx.globalAlpha = 1;
+                
+                // Draw atoms
+                for (let atom of this.atoms) {
+                    this.ctx.fillStyle = atom.getColor();
+                    
+                    if (atom.zone === 'body' || atom.zone === 'coat') {
+                        // Solid atoms as squares with vibration
+                        const vibration = Math.max(0, atom.temperature / 40) * 2;
+                        this.ctx.fillRect(
+                            atom.x - atom.radius - vibration,
+                            atom.y - atom.radius - vibration,
+                            (atom.radius + vibration) * 2,
+                            (atom.radius + vibration) * 2
+                        );
+                    } else {
+                        // Air atoms as circles
+                        this.ctx.beginPath();
+                        this.ctx.arc(atom.x, atom.y, atom.radius, 0, Math.PI * 2);
+                        this.ctx.fill();
+                    }
+                }
+                
+                // Draw energy flow arrows
+                this.drawEnergyFlowArrows();
+                
+                // Labels
+                this.ctx.fillStyle = '#333';
+                this.ctx.font = 'bold 14px Arial';
+                this.ctx.fillText('Body', 25, 15);
+                this.ctx.fillText('Inside Air', 105, 15);
+                this.ctx.fillText('Coat', 220, 15);
+                this.ctx.fillText('Outside Air', 430, 15);
+            }
+            
+            drawEnergyFlowArrows() {
+                const bodyAtoms = this.atoms.filter(p => p.zone === 'body');
+                const airAtoms = this.atoms.filter(p => p.zone === 'air');
+                const coatAtoms = this.atoms.filter(p => p.zone === 'coat');
+                const outsideAtoms = this.atoms.filter(p => p.zone === 'outside');
+                
+                if (bodyAtoms.length === 0 || outsideAtoms.length === 0) return;
+                
+                const avgBodyTemp = bodyAtoms.reduce((sum, p) => sum + p.temperature, 0) / bodyAtoms.length;
+                const avgAirTemp = airAtoms.reduce((sum, p) => sum + p.temperature, 0) / airAtoms.length;
+                const avgCoatTemp = coatAtoms.reduce((sum, p) => sum + p.temperature, 0) / coatAtoms.length;
+                const avgOutsideTemp = outsideAtoms.reduce((sum, p) => sum + p.temperature, 0) / outsideAtoms.length;
+                
+                this.ctx.strokeStyle = '#ff0000';
+                this.ctx.fillStyle = '#ff0000';
+                this.ctx.lineWidth = 3;
+                
+                // Arrow between body and air
+                const bodyAirDiff = avgBodyTemp - avgAirTemp;
+                if (Math.abs(bodyAirDiff) > 1) {
+                    if (bodyAirDiff > 0) {
+                        this.drawArrow(75, 200, 125, 200);
+                    } else {
+                        this.drawArrow(125, 200, 75, 200);
+                    }
+                }
+                
+                // Arrow between air and coat
+                const airCoatDiff = avgAirTemp - avgCoatTemp;
+                if (Math.abs(airCoatDiff) > 1) {
+                    if (airCoatDiff > 0) {
+                        this.drawArrow(165, 200, 175, 200);
+                    } else {
+                        this.drawArrow(175, 200, 165, 200);
+                    }
+                }
+                
+                // Arrow between coat and outside
+                const coatOutsideDiff = avgCoatTemp - avgOutsideTemp;
+                if (Math.abs(coatOutsideDiff) > 1) {
+                    if (coatOutsideDiff > 0) {
+                        this.drawArrow(315, 200, 365, 200);
+                    } else {
+                        this.drawArrow(365, 200, 315, 200);
+                    }
+                }
+            }
+            
+            drawArrow(fromX, fromY, toX, toY) {
+                this.ctx.beginPath();
+                this.ctx.moveTo(fromX, fromY);
+                this.ctx.lineTo(toX, toY);
+                this.ctx.stroke();
+                
+                const headLength = 12;
+                const dx = toX - fromX;
+                const dy = toY - fromY;
+                const angle = Math.atan2(dy, dx);
+                
+                this.ctx.beginPath();
+                this.ctx.moveTo(toX, toY);
+                this.ctx.lineTo(toX - headLength * Math.cos(angle - Math.PI / 6), toY - headLength * Math.sin(angle - Math.PI / 6));
+                this.ctx.lineTo(toX - headLength * Math.cos(angle + Math.PI / 6), toY - headLength * Math.sin(angle + Math.PI / 6));
+                this.ctx.closePath();
+                this.ctx.fill();
+            }
+            
+            updateStats() {
+                const bodyAtoms = this.atoms.filter(p => p.zone === 'body');
+                const airAtoms = this.atoms.filter(p => p.zone === 'air');
+                const coatAtoms = this.atoms.filter(p => p.zone === 'coat');
+                
+                if (bodyAtoms.length === 0) return;
+                
+                const avgBodyTemp = bodyAtoms.reduce((sum, p) => sum + p.temperature, 0) / bodyAtoms.length;
+                const avgAirTemp = airAtoms.reduce((sum, p) => sum + p.temperature, 0) / airAtoms.length;
+                const avgCoatTemp = coatAtoms.reduce((sum, p) => sum + p.temperature, 0) / coatAtoms.length;
+                
+                // Get current material for transfer rate calculation
+                const materialKey = document.getElementById('material').value;
+                const conductivity = materials[materialKey].conductivity;
+                
+                document.getElementById('bodyTemp').textContent = tempToKERating(avgBodyTemp);
+                document.getElementById('airTemp').textContent = tempToKERating(avgAirTemp);
+                document.getElementById('coatTemp').textContent = tempToKERating(avgCoatTemp);
+                document.getElementById('transferRate').textContent = conductivityToTransferRate(conductivity);
+                
+                const simTimeSeconds = this.time / 60;
+                document.getElementById('timeElapsed').textContent = simTimeSeconds.toFixed(1) + 's';
+            }
+            
+            updateInfo() {
+                this.populateMaterialTable();
+            }
+            
+            populateMaterialTable() {
+                const tbody = document.getElementById('materialTableBody');
+                tbody.innerHTML = '';
+                
+                const sortedMaterials = Object.entries(materials).sort((a, b) => 
+                    a[1].realConductivity - b[1].realConductivity
+                );
+                
+                const selectedMaterial = document.getElementById('material').value;
+                
+                for (let [key, material] of sortedMaterials) {
+                    const row = document.createElement('tr');
+                    if (key === selectedMaterial) {
+                        row.style.backgroundColor = '#e3f2fd';
+                        row.style.fontWeight = 'bold';
+                    }
+                    
+                    row.innerHTML = `
+                        <td class="material-name">${material.name}</td>
+                        <td class="conductivity-value">${material.realConductivity}</td>
+                        <td class="insulation-rating ${material.ratingClass}">${material.insulationRating}</td>
+                    `;
+                    
+                    tbody.appendChild(row);
+                }
+            }
+        }
+        
+        // Initialize
+        const sim = new Simulation();
+        sim.draw();
+        sim.updateInfo();
+        sim.populateMaterialTable();
+    </script>
+</body>
+</html>
